@@ -247,6 +247,16 @@ async function getConsentRows(sessionId: string): Promise<ConsentRow[]> {
 async function assertValidConsentSet(
   sessionId: string,
 ): Promise<ConsentRow[]> {
+  const revocations = await supabaseRest<Array<{ purpose: string }>>(
+    "voice_discovery_engine_consent_revocations?" +
+      new URLSearchParams({
+        select: "purpose",
+        session_id: "eq." + sessionId,
+      }).toString(),
+  );
+  if (revocations.length) {
+    throw new BridgeError(403, "ENGINE_CONSENT_REVOKED");
+  }
   const rows = await getConsentRows(sessionId);
   const policy = consentPolicy();
   const secret = await secretEnv("VTL_CONSENT_SIGNING_SECRET");
