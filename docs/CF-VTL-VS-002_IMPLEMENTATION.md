@@ -47,7 +47,7 @@ POST /functions/v1/canonforge-vtl-bridge/consents:
 2. Requires the existing recording and transcription permissions.
 3. Requires three separate, unchecked-by-default user choices:
    - SOURCE_STORAGE
-   - AI_SOURCE_ANALYSIS
+   - DETERMINISTIC_SOURCE_ANALYSIS
    - AUTHOR_CORRECTION_PROCESSING
 4. Validates server-controlled policy versions and exact text hashes.
 5. Derives a pseudonymous author reference.
