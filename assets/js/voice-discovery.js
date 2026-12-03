@@ -140,7 +140,7 @@
         voice_discovery_session_id: session.id,
         consents: {
           SOURCE_STORAGE: engineStorageConsent.checked,
-          AI_SOURCE_ANALYSIS: engineAnalysisConsent.checked,
+          DETERMINISTIC_SOURCE_ANALYSIS: engineAnalysisConsent.checked,
           AUTHOR_CORRECTION_PROCESSING: engineCorrectionConsent.checked,
         },
       }),
