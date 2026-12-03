@@ -165,7 +165,7 @@ The live integration test is disabled unless CF_VTL_INTEGRATION_TESTS=true and a
 1. The CanonForge GitHub branch contains the runtime code, but no reachable development API host was supplied or found. The runtime has not been deployed.
 2. No CanonForge VTL service token or existing CanonForge project ID was provisioned for this VTL service identity.
 3. The isolated development project must receive the clean VTL schema baseline, the committed bridge migration, and the Vault secret RPC migration before deployment.
-4. The consent language is engineering-reviewed and hash-pinned. Legal review, retention schedule approval, and operational withdrawal handling remain outstanding before any real author material is processed.
+4. The consent language is engineering-reviewed and hash-pinned. Legal review and a fixed retention schedule for derived CanonForge artifacts remain outstanding before any real author material is processed. Withdrawal enforcement is implemented as an append-only revocation record checked before new bridge submissions; publisher identity verification and the manual request-handling procedure must be operationally staffed.
 5. Supabase Auth email OTP delivery and the six-digit OTP email template must be confirmed in an isolated development project.
 6. No transcription provider is active in the inspected VTL Edge Function. Source preparation will correctly remain blocked until all six transcript fields are complete.
 7. The new Edge Function has not been deployed. The development preview remains intentionally disconnected.
