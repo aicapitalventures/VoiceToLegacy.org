@@ -32,7 +32,7 @@ POST /functions/v1/canonforge-vtl-bridge/consents
 }
 ~~~
 
-The server reads the approved policy from VTL_CONSENT_POLICY_JSON, issues one HMAC-SHA256 receipt per purpose, and stores the receipts in voice_discovery_engine_consents. Repeating the same action returns the existing receipt set. Partial or mismatched sets fail closed.
+The server reads the source-controlled engineering-reviewed policy, issues one HMAC-SHA256 receipt per purpose, and stores the receipts in voice_discovery_engine_consents. The policy is engineering-approved only; it is not effective for public use pending legal review. Repeating the same action returns the existing receipt set. Partial or mismatched sets fail closed.
 
 ## Prepare Author Source Brief
 
@@ -143,4 +143,4 @@ The function verifies the OTP and requires the verified email to match the VTL s
 
 The bridge returns stable, sanitized error codes. It never returns database credentials, service tokens, HMAC secrets, raw SQL errors, or upstream stack traces.
 
-The bridge requires VTL_BRIDGE_ENVIRONMENT=development for every action and CANONFORGE_ENVIRONMENT=development plus exact host allowlisting for CanonForge calls. It is not a production integration.
+The bridge requires The bridge is compiled as a development-only function and rejects the known production Supabase project. It is deployed only to the isolated development project. for every action and CANONFORGE_ENVIRONMENT=development plus exact host allowlisting for CanonForge calls. It is not a production integration.
