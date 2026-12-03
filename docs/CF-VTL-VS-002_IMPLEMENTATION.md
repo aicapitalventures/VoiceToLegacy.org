@@ -119,11 +119,11 @@ This branch:
 - Disables the backend validation page's production endpoint.
 - Disables microphone recording and backend submission in this isolated preview until a development backend is explicitly configured.
 
-The privacy copy and three new consent statements are drafts pending legal approval. They are not effective production notices.
+The privacy copy and three purpose-specific statements passed engineering accuracy review only. Legal review remains outstanding; they are not effective production notices.
 
 ## 5. Development-only environment
 
-The bridge fails closed unless VTL_BRIDGE_ENVIRONMENT=development.
+The bridge fails closed unless Development-only function profile is compiled into this isolated branch; the function also blocks the known production Supabase project..
 
 CanonForge calls additionally require:
 
@@ -144,8 +144,8 @@ Required Supabase Edge Function secrets:
 - VTL_CONSENT_SIGNING_SECRET (at least 32 bytes)
 - VTL_AUTHOR_CONFIRMATION_SECRET (at least 32 bytes; must match CanonForge's verifier secret)
 - VTL_AUTHOR_REF_SECRET (at least 32 bytes)
-- VTL_CONSENT_POLICY_JSON (only after the consent language is approved)
-- The CanonForge development variables listed above.
+- The exact consent policy is pinned in consent-policy.ts and consent-policy.engineering-review.json. It is engineering-approved only, pending legal review.
+- The CanonForge development variables are stored in Supabase Vault and retrieved through the service_role-only vtl_get_engine_secret RPC.
 
 The function must be deployed with gateway JWT verification disabled because it performs its own session-token and email-OTP authorization. This setting must be applied only to an isolated development Supabase project.
 
@@ -164,11 +164,11 @@ The live integration test is disabled unless CF_VTL_INTEGRATION_TESTS=true and a
 
 1. The CanonForge GitHub branch contains the runtime code, but no reachable development API host was supplied or found. The runtime has not been deployed.
 2. No CanonForge VTL service token or existing CanonForge project ID was provisioned for this VTL service identity.
-3. No separate Supabase development project/branch was created. The new SQL migration remains source-only.
-4. The consent language is draft and must receive legal approval before the exact text hashes are configured.
+3. The isolated development project must receive the clean VTL schema baseline, the committed bridge migration, and the Vault secret RPC migration before deployment.
+4. The consent language is engineering-reviewed and hash-pinned. Legal review, retention schedule approval, and operational withdrawal handling remain outstanding before any real author material is processed.
 5. Supabase Auth email OTP delivery and the six-digit OTP email template must be confirmed in an isolated development project.
 6. No transcription provider is active in the inspected VTL Edge Function. Source preparation will correctly remain blocked until all six transcript fields are complete.
-7. The new Edge Function has not been deployed. The public development preview is intentionally disconnected.
+7. The new Edge Function has not been deployed. The development preview remains intentionally disconnected.
 8. GitHub Actions must complete before the code is considered CI-verified.
 
 No real author recordings were read, transcribed, submitted, or processed by this branch. No production function, database, secret, payment path, repository main branch, or deployment was changed.
