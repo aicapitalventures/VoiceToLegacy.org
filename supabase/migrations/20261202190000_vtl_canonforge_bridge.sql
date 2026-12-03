@@ -7,7 +7,7 @@ create table if not exists public.voice_discovery_engine_consents (
   session_id uuid not null references public.voice_discovery_sessions(id) on delete restrict,
   author_ref text not null,
   purpose text not null check (
-    purpose in ('SOURCE_STORAGE', 'AI_SOURCE_ANALYSIS', 'AUTHOR_CORRECTION_PROCESSING')
+    purpose in ('SOURCE_STORAGE', 'DETERMINISTIC_SOURCE_ANALYSIS', 'AUTHOR_CORRECTION_PROCESSING')
   ),
   decision text not null check (decision in ('GRANTED', 'DENIED', 'REVOKED')),
   consent_version text not null,
