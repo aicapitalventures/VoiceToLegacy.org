@@ -273,3 +273,30 @@ Deno.test("backend test page cannot write validation records to production", asy
   assert(html.includes('data-api-endpoint=""'));
   assert(!script.includes("https://cywudaqttafinhujonvu.supabase.co/functions/v1"));
 });
+
+
+Deno.test("withdrawal records block future CanonForge processing", async () => {
+  const edge = await Deno.readTextFile("supabase/functions/canonforge-vtl-bridge/index.ts");
+  const migration = await Deno.readTextFile("supabase/migrations/20261202210000_vtl_engine_consent_revocations.sql");
+  assert(edge.includes("voice_discovery_engine_consent_revocations"));
+  assert(edge.includes("ENGINE_CONSENT_REVOKED"));
+  assert(migration.includes("before update or delete"));
+  assert(migration.includes("AUTHOR_WITHDRAWAL_REQUEST"));
+});
+
+Deno.test("browser and database consent purpose identifiers match the deterministic runtime", async () => {
+  const browser = await Deno.readTextFile("assets/js/voice-discovery.js");
+  const migration = await Deno.readTextFile("supabase/migrations/20261202190000_vtl_canonforge_bridge.sql");
+  assert(browser.includes("DETERMINISTIC_SOURCE_ANALYSIS"));
+  assert(!browser.includes("AI_SOURCE_ANALYSIS"));
+  assert(migration.includes("DETERMINISTIC_SOURCE_ANALYSIS"));
+  assert(!migration.includes("AI_SOURCE_ANALYSIS"));
+});
+
+Deno.test("development bridge loads custom secrets through the service-role Vault RPC", async () => {
+  const edge = await Deno.readTextFile("supabase/functions/canonforge-vtl-bridge/index.ts");
+  const migration = await Deno.readTextFile("supabase/migrations/20261202200000_vtl_engine_vault_secrets.sql");
+  assert(edge.includes('rpc/vtl_get_engine_secret'));
+  assert(migration.includes("grant execute on function public.vtl_get_engine_secret(text) to service_role"));
+  assert(migration.includes("CANONFORGE_VTL_SERVICE_TOKEN"));
+});
