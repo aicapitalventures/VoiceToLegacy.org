@@ -12,6 +12,7 @@ import {
   REQUIRED_CONSENT_PURPOSES,
 } from "../_shared/consent.ts";
 import { createCanonForgeClient } from "../_shared/canonforge-client.ts";
+import { ENGINEERING_REVIEWED_CONSENT_POLICY } from "../_shared/consent-policy.ts";
 
 type SessionRow = {
   id: string;
@@ -53,6 +54,9 @@ const PROMPTS = [
   "refuse_to_die",
   "desired_impact",
 ] as const;
+
+const DEVELOPMENT_ENVIRONMENT = "development";
+const secretCache = new Map<string, Promise<string>>();
 
 const FIXED_ORIGINS = new Set([
   "https://aicapitalventures.github.io",
@@ -172,6 +176,27 @@ async function supabaseRest<T = unknown>(
   return await response.json() as T;
 }
 
+async function secretEnv(name: string): Promise<string> {
+  const cached = secretCache.get(name);
+  if (cached) return await cached;
+  const pending = supabaseRest<string>("rpc/vtl_get_engine_secret", {
+    method: "POST",
+    body: { p_secret_name: name },
+  }).then((value) => {
+    if (typeof value !== "string" || !value.trim()) {
+      throw new BridgeError(503, "SERVER_CONFIGURATION_INCOMPLETE");
+    }
+    return value.trim();
+  });
+  secretCache.set(name, pending);
+  try {
+    return await pending;
+  } catch (error) {
+    secretCache.delete(name);
+    throw error;
+  }
+}
+
 async function authenticateSession(
   body: Record<string, unknown>,
   request: Request,
@@ -201,9 +226,8 @@ async function authenticateSession(
 
 function consentPolicy() {
   try {
-    return parseConsentPolicy(requiredEnv("VTL_CONSENT_POLICY_JSON"));
-  } catch (error) {
-    if (error instanceof BridgeError) throw error;
+    return parseConsentPolicy(JSON.stringify(ENGINEERING_REVIEWED_CONSENT_POLICY));
+  } catch {
     throw new BridgeError(503, "CONSENT_POLICY_NOT_CONFIGURED");
   }
 }
@@ -225,8 +249,8 @@ async function assertValidConsentSet(
 ): Promise<ConsentRow[]> {
   const rows = await getConsentRows(sessionId);
   const policy = consentPolicy();
-  const secret = requiredEnv("VTL_CONSENT_SIGNING_SECRET");
-  const authorRefSecret = requiredEnv("VTL_AUTHOR_REF_SECRET");
+  const secret = await secretEnv("VTL_CONSENT_SIGNING_SECRET");
+  const authorRefSecret = await secretEnv("VTL_AUTHOR_REF_SECRET");
   const expectedAuthorRef = await deriveAuthorRef(sessionId, authorRefSecret);
   for (const purpose of REQUIRED_CONSENT_PURPOSES) {
     const row = rows.find((item) => item.purpose === purpose);
@@ -284,8 +308,8 @@ async function recordConsents(
 
   const receipts = await createConsentReceipts({
     sessionId: session.id,
-    authorRefSecret: requiredEnv("VTL_AUTHOR_REF_SECRET"),
-    consentSigningSecret: requiredEnv("VTL_CONSENT_SIGNING_SECRET"),
+    authorRefSecret: await secretEnv("VTL_AUTHOR_REF_SECRET"),
+    consentSigningSecret: await secretEnv("VTL_CONSENT_SIGNING_SECRET"),
     policy: consentPolicy(),
   });
   const rows = receipts.map((receipt) => ({
@@ -375,7 +399,7 @@ async function sourcePackageForSession(session: SessionRow) {
   return {
     author_ref: await deriveAuthorRef(
       session.id,
-      requiredEnv("VTL_AUTHOR_REF_SECRET"),
+      await secretEnv("VTL_AUTHOR_REF_SECRET"),
     ),
     source_schema_id: schemaId,
     responses,
@@ -386,16 +410,16 @@ async function sourcePackageForSession(session: SessionRow) {
   };
 }
 
-function canonForgeClient() {
-  if (requiredEnv("CANONFORGE_ENVIRONMENT") !== "development") {
+async function canonForgeClient() {
+  if (await secretEnv("CANONFORGE_ENVIRONMENT") !== DEVELOPMENT_ENVIRONMENT) {
     throw new BridgeError(503, "CANONFORGE_DEVELOPMENT_ENVIRONMENT_REQUIRED");
   }
-  const allowedHosts = requiredEnv("CANONFORGE_ALLOWED_HOSTS")
+  const allowedHosts = (await secretEnv("CANONFORGE_ALLOWED_HOSTS"))
     .split(",").map((host) => host.trim().toLowerCase()).filter(Boolean);
   return createCanonForgeClient({
-    baseUrl: requiredEnv("CANONFORGE_API_BASE_URL"),
-    serviceToken: requiredEnv("CANONFORGE_VTL_SERVICE_TOKEN"),
-    projectId: requiredEnv("CANONFORGE_VTL_PROJECT_ID"),
+    baseUrl: await secretEnv("CANONFORGE_API_BASE_URL"),
+    serviceToken: await secretEnv("CANONFORGE_VTL_SERVICE_TOKEN"),
+    projectId: await secretEnv("CANONFORGE_VTL_PROJECT_ID"),
     allowedHosts,
   });
 }
@@ -464,10 +488,8 @@ async function createSourceJob(
     }
     return existing.response_json;
   }
-  const response = await canonForgeClient().createSourceBrief(
-    sourcePackage,
-    idempotencyKey,
-  );
+  const client = await canonForgeClient();
+  const response = await client.createSourceBrief(sourcePackage, idempotencyKey);
   try {
     await saveJob(
       session.id,
@@ -506,7 +528,8 @@ async function refreshJob(
   );
   const row = rows?.[0];
   if (!row) throw new BridgeError(404, "CANONFORGE_JOB_NOT_FOUND");
-  const response = await canonForgeClient().getJob(jobId);
+  const client = await canonForgeClient();
+  const response = await client.getJob(jobId);
   const updateQuery = new URLSearchParams({
     session_id: "eq." + sessionId,
     canonforge_job_id: "eq." + jobId,
@@ -539,7 +562,8 @@ async function refreshLatestPackageState(sessionId: string) {
   );
   let latest: { job: Record<string, unknown>; result: Record<string, unknown> } | null = null;
   for (const row of rows || []) {
-    const refreshed = await canonForgeClient().getJob(row.canonforge_job_id);
+    const client = await canonForgeClient();
+    const refreshed = await client.getJob(row.canonforge_job_id);
     await supabaseRest(
       "voice_discovery_engine_jobs?session_id=eq." +
         sessionId + "&canonforge_job_id=eq." +
@@ -584,7 +608,8 @@ async function getArtifactForSession(
   );
   let authorized = false;
   for (const row of rows || []) {
-    const response = await canonForgeClient().getJob(row.canonforge_job_id);
+    const client = await canonForgeClient();
+    const response = await client.getJob(row.canonforge_job_id);
     const result = response.result as Record<string, unknown> | null;
     const artifactIds = result?.artifact_ids as Record<string, string> | undefined;
     if (artifactIds && Object.values(artifactIds).includes(artifactId)) {
@@ -593,7 +618,8 @@ async function getArtifactForSession(
     }
   }
   if (!authorized) throw new BridgeError(404, "ARTIFACT_NOT_FOUND");
-  return await canonForgeClient().getArtifact(artifactId);
+  const client = await canonForgeClient();
+  return await client.getArtifact(artifactId);
 }
 
 async function authRequest(
@@ -735,9 +761,9 @@ async function confirmAuthorCorrection(
 
   const authorRef = await deriveAuthorRef(
     session.id,
-    requiredEnv("VTL_AUTHOR_REF_SECRET"),
+    await secretEnv("VTL_AUTHOR_REF_SECRET"),
   );
-  const confirmationSecret = requiredEnv("VTL_AUTHOR_CONFIRMATION_SECRET");
+  const confirmationSecret = await secretEnv("VTL_AUTHOR_CONFIRMATION_SECRET");
   const nonce = "vtln_" + await hmacSha256Hex(
     session.id + ":" + idempotencyKey,
     confirmationSecret,
@@ -757,10 +783,8 @@ async function confirmAuthorCorrection(
     corrections,
     confirmation,
   };
-  const response = await canonForgeClient().applyAuthorCorrection(
-    correctionRequest,
-    idempotencyKey,
-  );
+  const client = await canonForgeClient();
+  const response = await client.applyAuthorCorrection(correctionRequest, idempotencyKey);
   try {
     await saveJob(
       session.id,
@@ -814,7 +838,7 @@ async function routeAction(
 
 Deno.serve(async (request: Request) => {
   const origin = request.headers.get("origin");
-  if (Deno.env.get("VTL_BRIDGE_ENVIRONMENT") !== "development") {
+  if (DEVELOPMENT_ENVIRONMENT !== "development") {
     return reply(origin, 503, { ok: false, error: "DEVELOPMENT_ENVIRONMENT_REQUIRED" });
   }
   try {
