@@ -244,15 +244,15 @@ Deno.test("isolated branch contains no live recorder or written-intake endpoint"
   assert(!recorder.includes("https://cywudaqttafinhujonvu.supabase.co/functions/v1"));
 });
 
-Deno.test("draft consent copy hashes match the exact displayed checkbox wording", async () => {
+Deno.test("engineering-reviewed consent copy hashes match the exact displayed checkbox wording", async () => {
   const html = await Deno.readTextFile("start/index.html");
   const draft = JSON.parse(await Deno.readTextFile(
     "supabase/functions/canonforge-vtl-bridge/consent-policy.engineering-review.json",
   ));
   const wording = {
-    SOURCE_STORAGE: "I authorize Divinityx Publishing Company to securely store my submitted Voice Discovery transcripts and related source materials in the private VTL and CanonForge project environment for source preservation and author review. This permission does not authorize publication or distribution.",
-    DETERMINISTIC_SOURCE_ANALYSIS: "I authorize CanonForge Engine to analyze and organize my submitted Voice Discovery transcripts into evidence-linked source materials for my private review. This permission does not authorize external AI provider processing, independent fact verification, publication, distribution, or transfer of rights. If an AI model or external provider is later used, separate provider-specific consent will be requested before that processing.",
-    AUTHOR_CORRECTION_PROCESSING: "I authorize CanonForge Engine to process corrections I explicitly submit or confirm, preserve prior versions, and generate a revised source package for my review. This permission does not constitute manuscript approval, rights transfer, publication, or release authorization.",
+    SOURCE_STORAGE: "I authorize Divinityx Publishing Company to store my submitted Voice Discovery transcripts and related source materials in the private Voice to Legacy and CanonForge project environment for source preservation and my review. This permission does not authorize publication or distribution. I may request a retention review or withdraw permission for future processing by contacting the publisher using the address in the Privacy Notice; prior processing and records subject to legal or contractual retention are not automatically erased.",
+    DETERMINISTIC_SOURCE_ANALYSIS: "I authorize CanonForge Engine to use its current deterministic, rule-based processing to organize my submitted Voice Discovery transcripts into evidence-linked source materials for my private review. This processing does not use a generative AI model, does not independently verify facts, and does not authorize external AI-provider processing, publication, distribution, or transfer of rights. Any future use of an AI model or external provider requires separate, specific consent before that processing.",
+    AUTHOR_CORRECTION_PROCESSING: "I authorize CanonForge Engine to process corrections I explicitly submit or confirm, preserve prior source versions, and generate a revised source package for my review. This permission does not constitute manuscript approval, rights transfer, publication, or release authorization. I may withdraw permission for future correction processing by contacting the publisher using the address in the Privacy Notice.",
   };
   for (const [purpose, text] of Object.entries(wording)) {
     assert(html.includes(text), "UI wording changed without a matching consent policy update: " + purpose);
