@@ -26,7 +26,7 @@ POST /functions/v1/canonforge-vtl-bridge/consents
   "voice_discovery_session_id": "<uuid>",
   "consents": {
     "SOURCE_STORAGE": true,
-    "AI_SOURCE_ANALYSIS": true,
+    "DETERMINISTIC_SOURCE_ANALYSIS": true,
     "AUTHOR_CORRECTION_PROCESSING": true
   }
 }
