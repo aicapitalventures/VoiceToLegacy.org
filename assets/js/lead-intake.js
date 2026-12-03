@@ -1,8 +1,8 @@
 (() => {
   'use strict';
 
-  const ENDPOINT = 'https://cywudaqttafinhujonvu.supabase.co/functions/v1/submit-voice-to-legacy-lead';
   const form = document.querySelector('[data-vtl-lead-form]');
+  const ENDPOINT = form?.dataset.leadApiEndpoint?.trim() || '';
   const status = document.querySelector('[data-vtl-form-status]');
   if (!form || !status) return;
 
@@ -60,6 +60,10 @@
     if (!form.checkValidity()) {
       form.reportValidity();
       setStatus('Please complete every required field before submitting.', true);
+      return;
+    }
+    if (!ENDPOINT) {
+      setStatus('This isolated development preview is not connected to a backend. Your information was not sent or stored.', true);
       return;
     }
 

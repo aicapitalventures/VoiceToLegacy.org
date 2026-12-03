@@ -1,0 +1,72 @@
+name: CF-VTL-VS-002 verification
+
+on:
+  push:
+    branches:
+      - feature/cf-vtl-vs-002-canonforge-bridge
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "assets/js/**"
+      - "start/**"
+      - "privacy/**"
+      - "backend-test/**"
+      - "supabase/**"
+      - ".github/workflows/cf-vtl-vs-002.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Type-check Edge Function
+        run: deno check supabase/functions/canonforge-vtl-bridge/index.ts
+
+      - name: Run unit and branch-safety tests
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p test-results
+          deno test --reporter=tap --allow-env --allow-net --allow-read supabase/functions/tests | tee test-results/deno.tap
+          tap_ok=$(grep -c '^ok ' test-results/deno.tap || true)
+          skipped=$(grep -c '# SKIP' test-results/deno.tap || true)
+          failed=$(grep -c '^not ok ' test-results/deno.tap || true)
+          passed=$((tap_ok - skipped))
+          {
+            echo "### CF-VTL-VS-002 Deno test results"
+            echo
+            echo "| Passed | Failed | Skipped |"
+            echo "|---:|---:|---:|"
+            echo "| $passed | $failed | $skipped |"
+          } | tee test-results/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check browser JavaScript syntax
+        run: |
+          node --check assets/js/voice-discovery.js
+          node --check assets/js/lead-intake.js
+          node --check assets/js/backend-test-suite.js
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cf-vtl-vs-002-test-results
+          path: test-results/
+          if-no-files-found: warn

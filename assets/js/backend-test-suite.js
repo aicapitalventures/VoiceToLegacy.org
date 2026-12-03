@@ -1,10 +1,18 @@
 (() => {
   'use strict';
 
-  const ENDPOINT = 'https://cywudaqttafinhujonvu.supabase.co/functions/v1/submit-voice-to-legacy-lead';
   const button = document.querySelector('[data-run-vtl-suite]');
+  const ENDPOINT = button?.dataset.apiEndpoint?.trim() || '';
   const results = document.querySelector('[data-vtl-suite-results]');
   if (!button || !results) return;
+  if (!ENDPOINT) {
+    button.disabled = true;
+    button.textContent = 'Backend tests disabled in isolated branch';
+    const note = document.createElement('li');
+    note.textContent = 'No live backend requests are permitted from this development preview.';
+    results.appendChild(note);
+    return;
+  }
 
   const params = new URLSearchParams(location.search);
   const basePayload = {

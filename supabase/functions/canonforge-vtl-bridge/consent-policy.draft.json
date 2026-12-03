@@ -1,0 +1,14 @@
+{
+  "SOURCE_STORAGE": {
+    "consent_version": "CF-VTL-CONSENT-DRAFT-001",
+    "consent_text_hash": "71fe358bd840c79b52595cd14f512a45fddd9fcf3e936ef009bdba674c80a76f"
+  },
+  "AI_SOURCE_ANALYSIS": {
+    "consent_version": "CF-VTL-CONSENT-DRAFT-001",
+    "consent_text_hash": "9899fe1818b2ea476563cc921137e78e4063c84746c1277a24298d1425f07aaf"
+  },
+  "AUTHOR_CORRECTION_PROCESSING": {
+    "consent_version": "CF-VTL-CONSENT-DRAFT-001",
+    "consent_text_hash": "ae872d22dca3148b064c06c9ce93543c8abca162e25ef174acefc2c1e79d3352"
+  }
+}

@@ -111,6 +111,8 @@
       <div class="container">
         <div class="notice"><strong>Founder availability notice:</strong> Voice to Legacy™ remains open for Voice Discovery submissions. Founder review and personal response times are temporarily limited and may take several weeks. Your submission will be securely preserved for review. Submitting a Voice Discovery does not create acceptance, a publishing agreement, or a production commitment.</div>
 
+        <div class="notice" role="status"><strong>Isolated development preview:</strong> Intake and voice submission are intentionally disconnected from all live backends. Do not enter real personal information or record real stories here. Nothing submitted on this branch is sent to production.</div>
+
         <div class="notice"><strong>Important:</strong> Submitting an inquiry does not guarantee acceptance, publication, sales, royalties, or financial results. Qualified projects may be considered for a no-upfront-cost publishing pathway, subject to review and a separate written agreement.</div>
 
         <div class="lead-trust-grid" aria-label="Voice discovery fundamentals">
@@ -119,7 +121,7 @@
           <article class="lead-trust-card"><h2>Private discovery process</h2><p>Divinityx Publishing Company reviews your voice discovery for fit, message clarity, audience value, and publishing potential—privately and carefully.</p></article>
         </div>
 
-        <form id="prospective-author-form" class="lead-form-shell" data-vtl-lead-form data-discovery-mode="written" data-success-url="thank-you/" novalidate>
+        <form id="prospective-author-form" class="lead-form-shell" data-vtl-lead-form data-lead-api-endpoint="" data-discovery-mode="written" data-success-url="thank-you/" novalidate>
           <section class="form-panel shared-contact-panel reveal" aria-labelledby="shared-contact-heading">
             <p class="section-kicker">First, tell us how to reach you</p>
             <h2 id="shared-contact-heading" class="display">Let's start with you.</h2>
@@ -153,7 +155,7 @@
             <p class="lead">Before you begin, know exactly what happens: your browser will ask for microphone permission, each answer will be recorded as a separate clip, and you can listen or re-record before continuing. Accepted clips are sent only through the secure backend contract when it is enabled.</p>
             <div class="notice"><strong>Private capability boundary:</strong> Do not include highly sensitive information. Audio is uploaded only to a private storage path authorized by the secure backend; this page never receives a public audio URL or a service key.</div>
           </div>
-          <div class="voice-recorder" data-voice-recorder data-voice-api-base="https://cywudaqttafinhujonvu.supabase.co/functions/v1">
+          <div class="voice-recorder" data-voice-recorder data-voice-api-base="">
             <div class="voice-recorder-header"><span class="voice-step" data-voice-step>Ready when you are</span><span class="voice-state" data-voice-state>Not started</span></div>
             <div class="voice-prompt" data-voice-prompt>
               <span class="section-kicker" data-prompt-count>Prompt 1 of 6</span>
@@ -171,7 +173,11 @@
             <p class="voice-help" data-voice-help>Recording begins only when you press Record Answer. You can use the written pathway below if microphone access is unavailable or undesirable.</p>
             <div class="voice-consents" data-voice-consents hidden>
               <label class="consent-label"><input type="checkbox" data-recording-consent> <span>I authorize Voice to Legacy™ / Divinityx Publishing Company to record and securely store the Voice Discovery audio I submit for private project evaluation.</span></label>
-              <label class="consent-label"><input type="checkbox" data-transcription-consent> <span>I authorize a private transcription of submitted Voice Discovery audio for project review and author-development purposes.</span></label>
+              <label class="consent-label"><input type="checkbox" data-transcription-consent> <span>I authorize a private transcription of submitted Voice Discovery audio for project review and author-development purposes. Transcription is not currently activated on this service.</span></label>
+              <p class="field-help">The following three permissions are separate from recording and transcription permission. Each purpose is recorded independently.</p>
+              <label class="consent-label"><input type="checkbox" data-engine-storage-consent> <span>I authorize Divinityx Publishing Company to securely store my submitted Voice Discovery transcripts and related source materials in the private VTL and CanonForge project environment for source preservation and author review. This permission does not authorize publication or distribution.</span></label>
+              <label class="consent-label"><input type="checkbox" data-engine-analysis-consent> <span>I authorize CanonForge Engine to analyze and organize my submitted Voice Discovery transcripts into evidence-linked source materials for my private review. This permission does not authorize external AI provider processing, independent fact verification, publication, distribution, or transfer of rights. If an AI model or external provider is later used, separate provider-specific consent will be requested before that processing.</span></label>
+              <label class="consent-label"><input type="checkbox" data-engine-correction-consent> <span>I authorize CanonForge Engine to process corrections I explicitly submit or confirm, preserve prior versions, and generate a revised source package for my review. This permission does not constitute manuscript approval, rights transfer, publication, or release authorization.</span></label>
             </div>
             <div class="notice voice-status" data-voice-status role="status" aria-live="polite" hidden></div>
             <div class="voice-submit" data-voice-submit hidden>
