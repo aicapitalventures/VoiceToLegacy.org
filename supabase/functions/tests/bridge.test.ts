@@ -298,5 +298,9 @@ Deno.test("development bridge loads custom secrets through the service-role Vaul
   const migration = await Deno.readTextFile("supabase/migrations/20261202200000_vtl_engine_vault_secrets.sql");
   assert(edge.includes('rpc/vtl_get_engine_secret'));
   assert(migration.includes("grant execute on function public.vtl_get_engine_secret(text) to service_role"));
+  assert(migration.includes("grant select on vault.decrypted_secrets to service_role"));
+  assert(migration.includes("security invoker"));
+  assert(migration.includes("auth.jwt() ->> 'role'"));
+  assert(!migration.includes("auth.role()"));
   assert(migration.includes("CANONFORGE_VTL_SERVICE_TOKEN"));
 });
