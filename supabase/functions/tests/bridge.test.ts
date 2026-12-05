@@ -304,3 +304,18 @@ Deno.test("development bridge loads custom secrets through the service-role Vaul
   assert(!migration.includes("auth.role()"));
   assert(migration.includes("CANONFORGE_VTL_SERVICE_TOKEN"));
 });
+
+Deno.test("development schema has explicit service-role RLS policies and pinned trigger search paths", async () => {
+  const migration = await Deno.readTextFile("supabase/migrations/20261205123000_vtl_service_role_policies_search_path.sql");
+  for (const table of [
+    "voice_discovery_sessions",
+    "voice_discovery_answers",
+    "voice_discovery_engine_consents",
+    "voice_discovery_engine_jobs",
+    "voice_discovery_engine_consent_revocations",
+  ]) {
+    assert(migration.includes("on public." + table));
+  }
+  assert(migration.includes("for all to service_role"));
+  assert(migration.includes("set search_path = pg_catalog"));
+});
