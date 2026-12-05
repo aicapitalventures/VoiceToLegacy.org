@@ -3,16 +3,20 @@
 
 create extension if not exists supabase_vault with schema vault;
 
+-- The RPC runs as the caller. Only service_role receives access to the decrypted view.
+revoke all on vault.decrypted_secrets from public, anon, authenticated;
+grant select on vault.decrypted_secrets to service_role;
+
 create or replace function public.vtl_get_engine_secret(p_secret_name text)
 returns text
 language plpgsql
-security definer
+security invoker
 set search_path = pg_catalog, public, vault, auth
 as $$
 declare
   secret_value text;
 begin
-  if coalesce(auth.role(), '') <> 'service_role' then
+  if coalesce(auth.jwt() ->> 'role', '') <> 'service_role' then
     raise exception 'service role required';
   end if;
 
