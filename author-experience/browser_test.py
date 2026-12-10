@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parent
 html = (ROOT / 'index.html').read_text()
 html = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', '', html)
 html = html.replace('<link rel="stylesheet" href="styles.css">', '<style>' + (ROOT / 'styles.css').read_text() + '</style>')
+html = html.replace('<link rel="stylesheet" href="continuity.css">', '<style>' + (ROOT / 'continuity.css').read_text() + '</style>')
 for name in ('fixtures.js','workflow.js','app.js'):
     html = html.replace(f'<script src="{name}" defer></script>', '<script>' + (ROOT / name).read_text() + '</script>')
 with sync_playwright() as w:
