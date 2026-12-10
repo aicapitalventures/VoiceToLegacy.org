@@ -53,6 +53,17 @@ with sync_playwright() as w:
         with page.expect_download() as d: click('download')
         assert d.value.suggested_filename=='VTL-fictional-book-sample.txt'
         click('nav:dashboard'); assert page.get_by_text('13 / 13').is_visible()
+        # Unchanged agreement intent must not override the separate final release.
+        click('nav:path'); assert page.locator('input[name="dest"][value="private"]').is_checked()
+        click('save-path'); click('nav:release')
+        assert page.locator('input[name="release-dest"][value="public"]').is_checked()
+        assert page.locator('[data-act="download"]').is_visible()
+        page.locator('input[name="release-dest"][value="private"]').check(); click('save-destination')
+        assert not page.locator('[data-act="download"]').count()
+        assert not page.locator('#release-author').is_checked()
+        assert not page.locator('#release-publisher').is_checked()
+        page.locator('#release-author').check(); page.locator('#release-publisher').check()
+        click('authorize-release'); click('deliver')
         click('nav:reader'); click('toggle-revision'); page.locator('#revision-text').fill('Fictional change request'); click('submit-revision')
         click('nav:release'); assert page.get_by_text('Complete the preceding milestone first.').is_visible()
         click('nav:discovery'); click('prompt:0'); page.locator('#response').fill('A changed fictional source.'); click('save-response')

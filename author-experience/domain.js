@@ -20,7 +20,7 @@ const VTLDomain = (() => {
     record(s,'invalidation',{from,removed,manifest:manifest(s)});
   };
   const chapters = s => VTLDemoAdapter.createChapters(CHAPTERS).map((c,i)=>({...c,id:`${s.projectId}:g${s.generation}:ch${i+1}`,version:1,approved:false,revisions:[],history:[]}));
-  const snapshot = s => clone({version:s.sourceVersion,name:s.name,title:s.title,goal:s.goal,responses:s.responses,responseModes:s.responseModes,deep:s.deep,path:s.path,destination:s.destination,chapters:s.chapters});
+  const snapshot = s => clone({version:s.sourceVersion,name:s.name,title:s.title,goal:s.goal,responses:s.responses,responseModes:s.responseModes,deep:s.deep,path:s.path,destination:s.destination,agreedDestination:s.agreedDestination,chapters:s.chapters});
   const upstream = (s,from) => {
     if(!s.done.some(i=>i>=from))return;
     const old=snapshot(s);s.archives.push(old);record(s,'source-archive',old);s.sourceVersion++;
@@ -56,7 +56,7 @@ const VTLDomain = (() => {
         s.consents=[...d.controls];record(s,'permissions',{sourceVersion:s.sourceVersion,purposes:['SOURCE_STORAGE','DETERMINISTIC_SOURCE_ANALYSIS','AUTHOR_CORRECTION_PROCESSING'],publicEffective:false});record(s,'source-review',{sourceVersion:s.sourceVersion,responses:clone(s.responses)});done(s,2);break;
       case 'path':{
         const path=V.oneOf(d.path,['Standard','No-Upfront'],'pathway'),destination=V.oneOf(d.destination,['private','public'],'delivery intent');
-        if(path!==s.path||destination!==s.agreedDestination){upstream(s,4);s.rights=false;}s.path=path;s.destination=destination;s.agreedDestination=destination;record(s,'pathway',{path,destination});done(s,3);break;}
+        if(path!==s.path||destination!==s.agreedDestination){upstream(s,4);s.rights=false;s.destination=destination;}s.path=path;s.agreedDestination=destination;record(s,'pathway',{path,destination});done(s,3);break;}
       case 'agreement':V.confirmed(d.confirmed,'Confirm the fictional rights review first.');s.rights=true;record(s,'agreement-review',{path:s.path,destination:s.agreedDestination,sourceVersion:s.sourceVersion,executed:false});done(s,4);break;
       case 'deep':t=V.text(d.text,2000,'Fictional follow-up',true);if(t!==s.deep)upstream(s,6);s.deep=t;record(s,'deeper-discovery',{text:t,sourceVersion:s.sourceVersion});done(s,5);break;
       case 'architecture':V.confirmed(d.source,'Confirm both the source and sample architecture.');V.confirmed(d.outline,'Confirm both the source and sample architecture.');s.sourceConfirmed=true;s.outlineConfirmed=true;record(s,'architecture',{sourceVersion:s.sourceVersion,generation:s.generation,source:snapshot(s),outline:VTLDemoAdapter.describeArchitecture(CHAPTERS)});done(s,6);break;
@@ -77,6 +77,6 @@ const VTLDomain = (() => {
     }
     return freeze(s);
   }
-  function delivery(s){V.require(s.delivered&&s.done.includes(12),'Current fictional delivery is not approved.');return VTLDemoAdapter.delivery(s);}
+  function delivery(s){const a=active(s,'author-release'),p=active(s,'publisher-release'),d=active(s,'delivery'),production=active(s,'production-approval');V.require(s.delivered&&s.done.includes(12)&&s.productionApproved&&s.authorRelease&&s.publisherRelease&&production?.fingerprint===fingerprint(s)&&[a,p].every(r=>r?.fingerprint===fingerprint(s)&&r.destination===s.destination&&r.productionApproval===production.id)&&d?.destination===s.destination&&d.authorRelease===a.id&&d.publisherRelease===p.id&&JSON.stringify(d.manifest)===fingerprint(s),'Current fictional delivery is not approved.');return VTLDemoAdapter.delivery(s);}
   return Object.freeze({create,dispatch,current,manifest,delivery});
 })();
